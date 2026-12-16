@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thssysnet QR Code Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --bg: #0c0d10;
+      --panel: #13151a;
+      --panel-alt: #1a1d24;
+      --border: #272b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--red); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .home-link {
+      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      padding: 4px 10px; border-radius: 8px; transition: background .15s;
+    }
+    .home-link:hover { background: rgba(255,255,255,.26); }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+
+    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px; padding: 6px 11px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,.25); }
+    .btn:active { transform: translateY(1px); }
+
+    /* Main Workspace */
+    .main {
+      flex: 1 1 auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px;
+      width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px; align-items: start;
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+
+    /* Mode Tabs & Basic/Advanced Switch */
+    .controls-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex; gap: 4px; background: var(--panel-alt); padding: 4px;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+    .tab {
+      font-family: var(--sans); font-size: .82rem; font-weight: 600;
+      color: var(--muted); background: transparent; border: none;
+      border-radius: 7px; padding: 6px 13px; cursor: pointer; transition: .15s; white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { background: var(--red); color: #fff; }
+
+    /* Form Controls */
+    .section-label {
+      font-family: var(--mono); font-size: .7rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .08em; margin-top: 4px;
+      padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    }
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    label { font-family: var(--mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+    input[type="text"], textarea, select {
+      width: 100%; background: var(--panel-alt); color: #f3f4f6;
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      font-family: var(--mono); font-size: .88rem; outline: none; transition: border-color .15s;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--red); }
+    textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
+
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+    .color-wrap {
+      display: flex; align-items: center; gap: 8px; background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: 9px; padding: 5px 10px;
+    }
+    input[type="color"] {
+      width: 24px; height: 24px; border: none; background: none; cursor: pointer; padding: 0;
+    }
+    .color-hex { font-family: var(--mono); font-size: .8rem; color: var(--text); }
+
+    .file-row { display: flex; gap: 8px; align-items: center; }
+    .file-btn {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--panel-alt); border: 1px dashed var(--border); color: var(--text);
+      border-radius: 9px; padding: 9px 12px; font-family: var(--mono); font-size: .82rem;
+      cursor: pointer; transition: border-color .15s;
+    }
+    .file-btn:hover { border-color: var(--red); }
+    .file-clear {
+      background: var(--panel-alt); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 9px; padding: 9px 12px; font-family: var(--mono); font-size: .8rem;
+      cursor: pointer;
+    }
+    .file-clear:hover { color: #fff; border-color: var(--red); }
+
+    input[type="range"] { width: 100%; accent-color: var(--red); }
+    .check-row {
+      display: flex; align-items: center; gap: 8px; font-family: var(--mono);
+      font-size: .8rem; color: var(--muted); cursor: pointer; user-select: none;
+    }
+    .check-row input { accent-color: var(--red); width: 15px; height: 15px; }
+    .hidden { display: none !important; }
+
+    /* Preview Pane */
+    .preview-card {
+      position: sticky; top: 18px; align-items: center; justify-content: center; text-align: center;
+    }
+    .qr-frame {
+      background: #ffffff; padding: 14px; border-radius: 16px;
+      box-shadow: 0 18px 36px -12px rgba(0, 0, 0, .65);
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 280px; min-height: 280px;
+      border: 0px solid transparent; transition: border .15s;
+    }
+    #qrcode canvas, #qrcode svg { display: block; max-width: 100%; height: auto; }
+    .payload-preview {
+      font-family: var(--mono); font-size: .74rem; color: var(--muted);
+      max-width: 100%; word-break: break-all; background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    }
+
+    @media (max-width: 860px) {
+      .main { grid-template-columns: 1fr; }
+      .preview-card { position: static; }
+      .row-3 { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <a class="home-link" href="/">&larr; thssysnet.pw</a>
+      <h1>Thssysnet QR Generator</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-dl-png">Download PNG</button>
+      <button class="btn" id="btn-dl-svg">Download SVG</button>
+      <button class="btn" id="btn-clear">Clear</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="card">
+      <div class="controls-top">
+        <div class="tabs">
+          <button class="tab active" id="tab-text">URL / Text</button>
+          <button class="tab" id="tab-wifi">Wi-Fi</button>
+        </div>
+        <div class="tabs">
+          <button class="tab active" id="btn-basic">Basic</button>
+          <button class="tab" id="btn-advanced">Advanced</button>
+        </div>
+      </div>
+
+      <div id="panel-text" class="field">
+        <label for="qr-input">Content</label>
+        <textarea id="qr-input" placeholder="https://thssysnet.pw">https://thssysnet.pw</textarea>
+      </div>
+
+      <div id="panel-wifi" class="hidden" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="field">
+          <label for="wifi-ssid">Network Name (SSID)</label>
+          <input type="text" id="wifi-ssid" placeholder="MyNetwork">
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="wifi-pass">Password</label>
+            <input type="text" id="wifi-pass" placeholder="Password">
+          </div>
+          <div class="field">
+            <label for="wifi-enc">Security</label>
+            <select id="wifi-enc">
+              <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP</option>
+              <option value="nopass">None (Open)</option>
+            </select>
+          </div>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="wifi-hidden">
+          Hidden network
+        </label>
+      </div>
+
+      <div id="advanced-options" class="hidden" style="display:flex; flex-direction:column; gap:14px;">
+        <div class="section-label">Shapes &amp; Colors</div>
+        <div class="row-3">
+          <div class="field">
+            <label for="dot-style">Dots Style</label>
+            <select id="dot-style">
+              <option value="square" selected>Square</option>
+              <option value="rounded">Rounded</option>
+              <option value="dots">Dots</option>
+              <option value="classy">Classy</option>
+              <option value="classy-rounded">Classy Rounded</option>
+              <option value="extra-rounded">Extra Rounded</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="corner-square">Eye Frame</label>
+            <select id="corner-square">
+              <option value="square" selected>Square</option>
+              <option value="extra-rounded">Rounded</option>
+              <option value="dot">Circle</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="corner-dot">Eye Center</label>
+            <select id="corner-dot">
+              <option value="square" selected>Square</option>
+              <option value="dot">Circle</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <div class="field">
+            <label for="fg-color">Dots Color</label>
+            <div class="color-wrap">
+              <input type="color" id="fg-color" value="#000000">
+              <span class="color-hex" id="fg-hex">#000000</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="eye-color">Eye Color</label>
+            <div class="color-wrap">
+              <input type="color" id="eye-color" value="#000000">
+              <span class="color-hex" id="eye-hex">#000000</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="bg-color">Background</label>
+            <div class="color-wrap">
+              <input type="color" id="bg-color" value="#ffffff">
+              <span class="color-hex" id="bg-hex">#ffffff</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-label">Center Logo</div>
+        <div class="file-row">
+          <label class="file-btn" for="logo-file" id="logo-label">Upload Center Image (PNG / JPG / SVG)</label>
+          <input type="file" id="logo-file" accept="image/*" class="hidden">
+          <button type="button" class="file-clear" id="btn-logo-clear">Remove</button>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="logo-size">Logo Size</label>
+            <input type="range" id="logo-size" min="0.15" max="0.45" step="0.02" value="0.32">
+          </div>
+          <div class="field">
+            <label for="logo-margin">Logo Margin</label>
+            <input type="range" id="logo-margin" min="0" max="16" step="1" value="6">
+          </div>
+        </div>
+
+        <div class="section-label">Border &amp; Export</div>
+        <div class="row-3">
+          <div class="field">
+            <label for="border-width">Border Width</label>
+            <select id="border-width">
+              <option value="0" selected>None</option>
+              <option value="4">Thin (4px)</option>
+              <option value="10">Medium (10px)</option>
+              <option value="18">Thick (18px)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="border-color">Border Color</label>
+            <div class="color-wrap">
+              <input type="color" id="border-color" value="#b91c1c">
+              <span class="color-hex" id="border-hex">#b91c1c</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="qr-margin">Quiet Margin</label>
+            <select id="qr-margin">
+              <option value="8">Compact</option>
+              <option value="16" selected>Standard</option>
+              <option value="28">Wide</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card preview-card">
+      <div class="qr-frame" id="qr-frame">
+        <div id="qrcode"></div>
+      </div>
+      <div class="payload-preview" id="payload-preview">https://thssysnet.pw</div>
+    </section>
+  </main>
+</div>
+
+<script>
+  const qrContainer = document.getElementById("qrcode");
+  const qrFrame = document.getElementById("qr-frame");
+  const payloadEl = document.getElementById("payload-preview");
+
+  const tabText = document.getElementById("tab-text");
+  const tabWifi = document.getElementById("tab-wifi");
+  const panelText = document.getElementById("panel-text");
+  const panelWifi = document.getElementById("panel-wifi");
+
+  const btnBasic = document.getElementById("btn-basic");
+  const btnAdvanced = document.getElementById("btn-advanced");
+  const advancedPanel = document.getElementById("advanced-options");
+
+  const textInput = document.getElementById("qr-input");
+  const wifiSsid = document.getElementById("wifi-ssid");
+  const wifiPass = document.getElementById("wifi-pass");
+  const wifiEnc = document.getElementById("wifi-enc");
+  const wifiHidden = document.getElementById("wifi-hidden");
+
+  const dotStyle = document.getElementById("dot-style");
+  const cornerSquare = document.getElementById("corner-square");
+  const cornerDot = document.getElementById("corner-dot");
+  const fgColor = document.getElementById("fg-color");
+  const eyeColor = document.getElementById("eye-color");
+  const bgColor = document.getElementById("bg-color");
+  const borderWidth = document.getElementById("border-width");
+  const borderColor = document.getElementById("border-color");
+  const qrMargin = document.getElementById("qr-margin");
+
+  const logoFile = document.getElementById("logo-file");
+  const logoLabel = document.getElementById("logo-label");
+  const logoSize = document.getElementById("logo-size");
+  const logoMargin = document.getElementById("logo-margin");
+
+  let mode = "text";
+  let logoDataUrl = "";
+
+  const qrCode = new QRCodeStyling({
+    width: 280,
+    height: 280,
+    type: "svg",
+    data: "https://thssysnet.pw",
+    margin: 16,
+    qrOptions: { errorCorrectionLevel: "M" },
+    imageOptions: { crossOrigin: "anonymous", margin: 6, imageSize: 0.32, hideBackgroundDots: true },
+    dotsOptions: { color: "#000000", type: "square" },
+    cornersSquareOptions: { color: "#000000", type: "square" },
+    cornersDotOptions: { color: "#000000", type: "square" },
+    backgroundOptions: { color: "#ffffff" }
+  });
+  qrCode.append(qrContainer);
+
+  function escapeWifi(str) {
+    return str.replace(/([\\;,:"])/g, "\\$1");
+  }
+
+  function getPayload() {
+    if (mode === "text") return textInput.value.trim() || "https://thssysnet.pw";
+    const ssid = escapeWifi(wifiSsid.value.trim());
+    const enc = wifiEnc.value;
+    const pass = enc === "nopass" ? "" : escapeWifi(wifiPass.value);
+    const hidden = wifiHidden.checked ? "true" : "false";
+    return `WIFI:T:${enc};S:${ssid};P:${pass};H:${hidden};;`;
+  }
+
+  function updateQR() {
+    const payload = getPayload();
+    payloadEl.textContent = payload;
+
+    document.getElementById("fg-hex").textContent = fgColor.value;
+    document.getElementById("eye-hex").textContent = eyeColor.value;
+    document.getElementById("bg-hex").textContent = bgColor.value;
+    document.getElementById("border-hex").textContent = borderColor.value;
+
+    const bw = parseInt(borderWidth.value, 10);
+    qrFrame.style.background = bgColor.value;
+    qrFrame.style.border = bw > 0 ? `${bw}px solid ${borderColor.value}` : "0px solid transparent";
+
+    qrCode.update({
+      data: payload,
+      margin: parseInt(qrMargin.value, 10),
+      qrOptions: { errorCorrectionLevel: logoDataUrl ? "H" : "M" },
+      image: logoDataUrl || undefined,
+      imageOptions: {
+        crossOrigin: "anonymous",
+        margin: parseInt(logoMargin.value, 10),
+        imageSize: parseFloat(logoSize.value),
+        hideBackgroundDots: true
+      },
+      dotsOptions: { color: fgColor.value, type: dotStyle.value },
+      cornersSquareOptions: { color: eyeColor.value, type: cornerSquare.value },
+      cornersDotOptions: { color: eyeColor.value, type: cornerDot.value },
+      backgroundOptions: { color: bgColor.value }
+    });
+  }
+
+  tabText.addEventListener("click", () => {
+    mode = "text";
+    tabText.classList.add("active"); tabWifi.classList.remove("active");
+    panelText.classList.remove("hidden"); panelWifi.classList.add("hidden");
+    updateQR();
+  });
+
+  tabWifi.addEventListener("click", () => {
+    mode = "wifi";
+    tabWifi.classList.add("active"); tabText.classList.remove("active");
+    panelWifi.classList.remove("hidden"); panelText.classList.add("hidden");
+    updateQR();
+  });
+
+  btnBasic.addEventListener("click", () => {
+    btnBasic.classList.add("active"); btnAdvanced.classList.remove("active");
+    advancedPanel.classList.add("hidden");
+  });
+
+  btnAdvanced.addEventListener("click", () => {
+    btnAdvanced.classList.add("active"); btnBasic.classList.remove("active");
+    advancedPanel.classList.remove("hidden");
+  });
+
+  logoFile.addEventListener("change", (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      logoDataUrl = reader.result;
+      logoLabel.textContent = file.name;
+      updateQR();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  document.getElementById("btn-logo-clear").addEventListener("click", () => {
+    logoDataUrl = "";
+    logoFile.value = "";
+    logoLabel.textContent = "Upload Center Image (PNG / JPG / SVG)";
+    updateQR();
+  });
+
+  [
+    textInput, wifiSsid, wifiPass, wifiEnc, wifiHidden,
+    dotStyle, cornerSquare, cornerDot, fgColor, eyeColor, bgColor,
+    borderWidth, borderColor, qrMargin, logoSize, logoMargin
+  ].forEach((el) => {
+    el.addEventListener("input", updateQR);
+    el.addEventListener("change", updateQR);
+  });
+
+  document.getElementById("btn-dl-png").addEventListener("click", () => {
+    qrCode.download({ name: "thssysnet-qr", extension: "png" });
+  });
+
+  document.getElementById("btn-dl-svg").addEventListener("click", () => {
+    qrCode.download({ name: "thssysnet-qr", extension: "svg" });
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    textInput.value = "";
+    wifiSsid.value = "";
+    wifiPass.value = "";
+    wifiHidden.checked = false;
+    logoDataUrl = "";
+    logoFile.value = "";
+    logoLabel.textContent = "Upload Center Image (PNG / JPG / SVG)";
+    updateQR();
+  });
+
+  updateQR();
+</script>
+</body>
+</html>
