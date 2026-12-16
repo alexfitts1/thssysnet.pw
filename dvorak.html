@@ -3,132 +3,224 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>QWERTY ↔ Dvorak Layout Converter</title>
+  <title>Thssysnet Dvoarak Converter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      max-width: 720px;
-      margin: 40px auto;
-      padding: 0 20px;
-      background: #121212;
-      color: #f0f0f0;
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --bg: #0c0d10;
+      --panel: #13151a;
+      --panel-alt: #1a1d24;
+      --border: #272b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
     }
-    h1 { font-size: 1.4rem; margin-bottom: 6px; }
-    p { color: #a0a0a0; font-size: 0.95rem; margin-top: 0; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }
-    button {
-      background: #2a2a2a;
-      color: #fff;
-      border: 1px solid #444;
-      padding: 10px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 0.9rem;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--red); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
     }
-    button:hover { background: #383838; }
-    button.active { background: #0066cc; border-color: #0066cc; font-weight: 600; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .home-link {
+      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      padding: 4px 10px; border-radius: 8px; transition: background .15s;
+    }
+    .home-link:hover { background: rgba(255,255,255,.26); }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+
+    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px; padding: 6px 11px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,.25); }
+    .btn:active { transform: translateY(1px); }
+    .btn.active { background: #fff; color: var(--red-dark); border-color: #fff; }
+
+    /* Main Workspace */
+    .main {
+      flex: 1 1 auto; display: flex; flex-direction: column; gap: 14px;
+      width: 100%; max-width: 1100px; margin: 0 auto; padding: 18px;
+    }
+
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 14px; flex-wrap: wrap;
+    }
+    .mode-tabs { display: flex; gap: 6px; }
+    .tab {
+      font-family: var(--sans); font-size: .84rem; font-weight: 600;
+      color: var(--muted); background: transparent; border: 1px solid transparent;
+      border-radius: 8px; padding: 7px 13px; cursor: pointer; transition: .15s;
+    }
+    .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .tab.active {
+      background: var(--red); color: #fff; border-color: rgba(255,255,255,.2);
+    }
+    .mode-desc {
+      font-family: var(--mono); font-size: .78rem; color: var(--muted);
+    }
+
+    /* Split Panes */
+    .panes {
+      flex: 1 1 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 320px;
+    }
+    .box {
+      display: flex; flex-direction: column; background: var(--panel);
+      border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+    }
+    .box-head {
+      padding: 8px 14px; background: var(--panel-alt); border-bottom: 1px solid var(--border);
+      font-family: var(--mono); font-size: .75rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
     textarea {
-      width: 100%;
-      height: 150px;
-      background: #1e1e1e;
-      color: #f0f0f0;
-      border: 1px solid #333;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 1rem;
-      font-family: monospace;
-      box-sizing: border-box;
-      resize: vertical;
+      flex: 1 1 auto; width: 100%; min-height: 240px; resize: none; border: none; outline: none;
+      background: var(--panel); color: #e5e7eb; font-family: var(--mono);
+      font-size: .95rem; line-height: 1.6; padding: 14px 16px;
     }
-    label { display: block; margin: 16px 0 6px; font-weight: 600; font-size: 0.9rem; }
+    textarea[readonly] { color: #f9fafb; background: #101217; }
+
+    /* Status Footer */
+    .statusbar {
+      flex: 0 0 auto; display: flex; align-items: center;
+      padding: 5px 16px; background: var(--panel-alt); border-top: 1px solid var(--border);
+      font-family: var(--mono); font-size: .72rem; color: var(--muted);
+    }
+
+    @media (max-width: 760px) {
+      .panes { grid-template-columns: 1fr; }
+      textarea { min-height: 160px; }
+    }
   </style>
 </head>
 <body>
-  <h1>QWERTY ↔ Dvorak Layout Converter</h1>
-  <p id="modeDesc">Convert text typed on a Dvorak layout while your computer is set to QWERTY.</p>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <a class="home-link" href="/">&larr; thssysnet.pw</a>
+      <h1>Dvorak Converter</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-swap">Swap</button>
+      <button class="btn" id="btn-copy">Copy Output</button>
+      <button class="btn" id="btn-clear">Clear</button>
+    </div>
+  </header>
 
-  <div class="controls">
-    <button id="btnDvorakOnQwerty" class="active" onclick="setMode('dvorakOnQwerty')">Dvorak on QWERTY</button>
-    <button id="btnQwertyOnDvorak" onclick="setMode('qwertyOnDvorak')">QWERTY on Dvorak</button>
-  </div>
+  <main class="main">
+    <div class="mode-bar">
+      <div class="mode-tabs">
+        <button class="tab active" id="btnDvorakOnQwerty">Dvorak on QWERTY</button>
+        <button class="tab" id="btnQwertyOnDvorak">QWERTY on Dvorak</button>
+      </div>
+      <span class="mode-desc" id="modeDesc">Typed on a Dvorak layout while OS is set to QWERTY.</span>
+    </div>
 
-  <label for="input">Input</label>
-  <textarea id="input" placeholder="Paste text typed Dvorak on QWERTY..."></textarea>
+    <div class="panes">
+      <section class="box">
+        <div class="box-head">Input</div>
+        <textarea id="input" placeholder="Paste text typed Dvorak on QWERTY..."></textarea>
+      </section>
 
-  <label for="output">Output</label>
-  <textarea id="output" readonly placeholder="Converted text appears here..."></textarea>
+      <section class="box">
+        <div class="box-head">Output</div>
+        <textarea id="output" readonly placeholder="Converted text appears here..."></textarea>
+      </section>
+    </div>
+  </main>
 
-  <div class="controls">
-    <button onclick="swapText()">Swap</button>
-    <button id="copyBtn" onclick="copyOutput()">Copy Output</button>
-    <button onclick="clearAll()">Clear</button>
-  </div>
+  <footer class="statusbar">
+    <span id="stat-chars">0 chars</span>
+  </footer>
+</div>
 
-  <script>
-    const QWERTY = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:\"ZXCVBNM<>?";
-    const DVORAK = "`1234567890[]',.pyfgcrl/=\\aoeuidhtns-;qjkxbmwvz~!@#$%^&*(){}\"<>PYFGCRL?+|AOEUIDHTNS_:QJKXBMWVZ";
+<script>
+  const QWERTY = "`1234567890-=qwertyuiop[]\\asdfghjkl;'zxcvbnm,./~!@#$%^&*()_+QWERTYUIOP{}|ASDFGHJKL:\"ZXCVBNM<>?";
+  const DVORAK = "`1234567890[]',.pyfgcrl/=\\aoeuidhtns-;qjkxbmwvz~!@#$%^&*(){}\"<>PYFGCRL?+|AOEUIDHTNS_:QJKXBMWVZ";
 
-    let mode = "dvorakOnQwerty";
-    const inputEl = document.getElementById("input");
-    const outputEl = document.getElementById("output");
+  let mode = "dvorakOnQwerty";
+  const inputEl = document.getElementById("input");
+  const outputEl = document.getElementById("output");
+  const statChars = document.getElementById("stat-chars");
 
-    const modeConfig = {
-      dvorakOnQwerty: {
-        desc: "Convert text typed on a Dvorak layout while your computer is set to QWERTY.",
-        placeholder: "Paste text typed Dvorak on QWERTY...",
-        from: QWERTY,
-        to: DVORAK
-      },
-      qwertyOnDvorak: {
-        desc: "Convert text typed on a QWERTY layout while your computer is set to Dvorak.",
-        placeholder: "Paste text typed QWERTY on Dvorak...",
-        from: DVORAK,
-        to: QWERTY
-      }
-    };
-
-    function convert(text) {
-      const { from, to } = modeConfig[mode];
-      let result = "";
-      for (const char of text) {
-        const idx = from.indexOf(char);
-        result += idx !== -1 ? to[idx] : char;
-      }
-      return result;
+  const modeConfig = {
+    dvorakOnQwerty: {
+      desc: "Typed on a Dvorak layout while OS is set to QWERTY.",
+      placeholder: "Paste text typed Dvorak on QWERTY...",
+      from: QWERTY,
+      to: DVORAK
+    },
+    qwertyOnDvorak: {
+      desc: "Typed on a QWERTY layout while OS is set to Dvorak.",
+      placeholder: "Paste text typed QWERTY on Dvorak...",
+      from: DVORAK,
+      to: QWERTY
     }
+  };
 
-    function setMode(newMode) {
-      mode = newMode;
-      const cfg = modeConfig[mode];
-
-      document.getElementById("btnDvorakOnQwerty").classList.toggle("active", mode === "dvorakOnQwerty");
-      document.getElementById("btnQwertyOnDvorak").classList.toggle("active", mode === "qwertyOnDvorak");
-
-      document.getElementById("modeDesc").textContent = cfg.desc;
-      inputEl.placeholder = cfg.placeholder;
-      outputEl.value = convert(inputEl.value);
+  function convert(text) {
+    const { from, to } = modeConfig[mode];
+    let result = "";
+    for (const char of text) {
+      const idx = from.indexOf(char);
+      result += idx !== -1 ? to[idx] : char;
     }
+    return result;
+  }
 
-    function swapText() {
-      inputEl.value = outputEl.value;
-      setMode(mode === "dvorakOnQwerty" ? "qwertyOnDvorak" : "dvorakOnQwerty");
-    }
+  function update() {
+    outputEl.value = convert(inputEl.value);
+    statChars.textContent = `${inputEl.value.length} chars`;
+  }
 
-    function copyOutput() {
-      navigator.clipboard.writeText(outputEl.value);
-      const btn = document.getElementById("copyBtn");
-      btn.textContent = "Copied!";
-      setTimeout(() => btn.textContent = "Copy Output", 1200);
-    }
+  function setMode(newMode) {
+    mode = newMode;
+    const cfg = modeConfig[mode];
+    document.getElementById("btnDvorakOnQwerty").classList.toggle("active", mode === "dvorakOnQwerty");
+    document.getElementById("btnQwertyOnDvorak").classList.toggle("active", mode === "qwertyOnDvorak");
+    document.getElementById("modeDesc").textContent = cfg.desc;
+    inputEl.placeholder = cfg.placeholder;
+    update();
+  }
 
-    function clearAll() {
-      inputEl.value = "";
-      outputEl.value = "";
-    }
+  document.getElementById("btnDvorakOnQwerty").addEventListener("click", () => setMode("dvorakOnQwerty"));
+  document.getElementById("btnQwertyOnDvorak").addEventListener("click", () => setMode("qwertyOnDvorak"));
 
-    inputEl.addEventListener("input", () => {
-      outputEl.value = convert(inputEl.value);
-    });
-  </script>
+  document.getElementById("btn-swap").addEventListener("click", () => {
+    inputEl.value = outputEl.value;
+    setMode(mode === "dvorakOnQwerty" ? "qwertyOnDvorak" : "dvorakOnQwerty");
+  });
+
+  const copyBtn = document.getElementById("btn-copy");
+  copyBtn.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(outputEl.value);
+    copyBtn.textContent = "Copied!";
+    setTimeout(() => copyBtn.textContent = "Copy Output", 1200);
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    inputEl.value = "";
+    update();
+    inputEl.focus();
+  });
+
+  inputEl.addEventListener("input", update);
+</script>
 </body>
 </html>
