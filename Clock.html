@@ -1,17 +1,179 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-	<title>Thssysnet Clock</title>
-	<script>
-		function displayLocalTime() {
-			let date = new Date();
-			let localTime = date.toLocaleTimeString();
-			document.getElementById("local-time").innerHTML = localTime;
-		}
-	</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thssysnet Clock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #b91c1c;
+      --bg: #0c0d10;
+      --panel: #13151a;
+      --border: #272b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--red); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.18);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .home-link {
+      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      padding: 4px 10px; border-radius: 8px; transition: background .15s;
+    }
+    .home-link:hover { background: rgba(255,255,255,.26); }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+
+    .toolbar { display: flex; align-items: center; gap: 7px; }
+    .btn {
+      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px; padding: 6px 11px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,.25); }
+    .btn:active { transform: translateY(1px); }
+
+    /* Clock Display */
+    main {
+      flex: 1 1 auto; display: grid; place-items: center; padding: 2rem 1.25rem;
+    }
+    .clock-card {
+      text-align: center; background: var(--panel); border: 1px solid var(--border);
+      border-radius: 20px; padding: clamp(2rem, 5vw, 3.5rem) clamp(1.75rem, 6vw, 4.5rem);
+      box-shadow: 0 20px 40px -15px rgba(0, 0, 0, .6);
+    }
+    .time {
+      font-family: var(--mono); font-size: clamp(2.6rem, 9vw, 6.25rem);
+      font-weight: 700; letter-spacing: -.03em; line-height: 1.05;
+      font-variant-numeric: tabular-nums; color: #fff;
+      cursor: pointer; user-select: none;
+    }
+    .meta {
+      margin-top: .85rem; font-family: var(--mono);
+      font-size: clamp(.85rem, 2vw, 1.05rem); color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .meta + .meta {
+      margin-top: .4rem;
+    }
+
+    /* Classic OG View */
+    .classic-view {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      color: #000;
+      font-family: "Times New Roman", Times, serif;
+      padding: 8px;
+      z-index: 100;
+    }
+    .classic-view h1 {
+      font-size: 2em;
+      font-weight: bold;
+      margin: 0.67em 0;
+    }
+    .classic-exit {
+      position: fixed;
+      top: 10px;
+      right: 12px;
+      font-family: system-ui, sans-serif;
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      background: #f3f4f6;
+      color: #111;
+      border: 1px solid #d1d5db;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .classic-exit:hover { background: #e5e7eb; }
+
+    body.classic .shell { display: none; }
+    body.classic .classic-view { display: block; }
+  </style>
 </head>
-<body onload="setInterval(displayLocalTime, 1000)">
-	<h1>Thssysnet Clock:</h1>
-	<div id="local-time"></div>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <a class="home-link" href="/">&larr; thssysnet.pw</a>
+      <h1>Thssysnet Clock</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-classic">Classic</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="clock-card">
+      <div class="time" id="local-time" title="Click to toggle 12/24-hour format">--:--:--</div>
+      <div class="meta" id="unix-time">UNIX: 0</div>
+      <div class="meta" id="local-date"></div>
+    </div>
+  </main>
+</div>
+
+<div class="classic-view" id="classic-view">
+  <button class="classic-exit" id="btn-modern">Modern</button>
+  <h1>Thssysnet Clock:</h1>
+  <div id="classic-time"></div>
+</div>
+
+<script>
+  const timeEl = document.getElementById("local-time");
+  const unixEl = document.getElementById("unix-time");
+  const dateEl = document.getElementById("local-date");
+  const classicTimeEl = document.getElementById("classic-time");
+
+  let use24Hour = false;
+
+  function displayLocalTime() {
+    const now = new Date();
+    timeEl.textContent = now.toLocaleTimeString([], {
+      hour12: !use24Hour,
+      hour: "numeric",
+      minute: "2-digit",
+      second: "2-digit"
+    });
+    unixEl.textContent = `UNIX: ${Math.floor(now.getTime() / 1000)}`;
+    dateEl.textContent = now.toLocaleDateString([], {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric"
+    });
+    classicTimeEl.innerHTML = now.toLocaleTimeString();
+  }
+
+  timeEl.addEventListener("click", () => {
+    use24Hour = !use24Hour;
+    displayLocalTime();
+  });
+
+  document.getElementById("btn-classic").addEventListener("click", () => {
+    document.body.classList.add("classic");
+  });
+
+  document.getElementById("btn-modern").addEventListener("click", () => {
+    document.body.classList.remove("classic");
+  });
+
+  displayLocalTime();
+  setInterval(displayLocalTime, 1000);
+</script>
 </body>
 </html>
