@@ -211,7 +211,7 @@
 
   function render() {
     previewEl.srcdoc = codeEl.value;
-    const lines = codeEl.value.split('\n').length;
+    const lines = codeEl.value ? codeEl.value.split('\n').length : 0;
     statLines.textContent = `${lines} ${lines === 1 ? 'line' : 'lines'}`;
     statChars.textContent = `${codeEl.value.length} chars`;
   }
@@ -238,7 +238,7 @@
   });
 
   document.getElementById('btn-clear').addEventListener('click', () => {
-    codeEl.value = SAMPLE;
+    codeEl.value = '';
     updateGutter();
     render();
     codeEl.focus();
