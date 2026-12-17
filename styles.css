@@ -187,11 +187,6 @@ input:focus, select:focus, textarea:focus { border-color: var(--red); }
 }
 .result-row.highlight .r-value { font-size: 1.85rem; }
 
-/* Responsive */
-@media (max-width: 680px) {
-  .grid-3, .row-2 { grid-template-columns: 1fr; }
-}
-
 /* Global Nav Dropdown */
 .nav-wrap { position: relative; display: flex; align-items: center; }
 .menu-btn {
@@ -204,7 +199,7 @@ input:focus, select:focus, textarea:focus { border-color: var(--red); }
 .menu-btn:hover { background: rgba(255,255,255,.26); }
 
 .nav-dropdown {
-  position: absolute; top: calc(100% + 10px); left: 0;
+  position: absolute; top: calc(100% + 10px); right: 0;
   min-width: 240px; max-height: 75vh; overflow-y: auto;
   background: var(--red); border: 1px solid rgba(255,255,255,.32);
   border-radius: 14px; padding: 8px;
@@ -222,4 +217,9 @@ input:focus, select:focus, textarea:focus { border-color: var(--red); }
 .nav-dropdown a i { font-style: normal; opacity: .85; }
 .nav-dropdown a.current {
   background: rgba(0,0,0,.28); border-color: rgba(255,255,255,.45);
+}
+
+/* Responsive */
+@media (max-width: 680px) {
+  .grid-3, .row-2 { grid-template-columns: 1fr; }
 }
