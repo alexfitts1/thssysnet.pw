@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thssysnet Tip Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --red: #b91c1c;
+      --red-dark: #7f1d1d;
+      --bg: #0c0d10;
+      --panel: #13151a;
+      --panel-alt: #1a1d24;
+      --border: #272b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --sans: 'Space Grotesk', system-ui, sans-serif;
+      --mono: 'JetBrains Mono', monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* Top Bar */
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px; background: var(--red); color: #fff;
+      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .home-link {
+      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
+      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+      padding: 4px 10px; border-radius: 8px; transition: background .15s;
+    }
+    .home-link:hover { background: rgba(255,255,255,.26); }
+    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
+
+    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .btn {
+      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
+      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
+      border-radius: 8px; padding: 6px 11px; cursor: pointer;
+      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255,255,255,.25); }
+    .btn:active { transform: translateY(1px); }
+
+    /* Main Workspace */
+    .main {
+      flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px;
+      width: 100%; max-width: 1020px; margin: 0 auto; padding: 18px;
+    }
+
+    /* Mode Tabs */
+    .mode-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 8px 10px; flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab {
+      font-family: var(--sans); font-size: .84rem; font-weight: 600;
+      color: var(--muted); background: transparent; border: 1px solid transparent;
+      border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: .15s;
+    }
+    .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .tab.active { background: var(--red); color: #fff; border-color: rgba(255,255,255,.18); }
+
+    /* Grid Layouts */
+    .split-grid {
+      display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; align-items: start;
+    }
+    .itemized-grid {
+      display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: start;
+    }
+
+    .card {
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
+    }
+    .hidden { display: none !important; }
+
+    .section-label {
+      font-family: var(--mono); font-size: .72rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .06em;
+      padding-bottom: 6px; border-bottom: 1px solid var(--border);
+    }
+
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .label-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    label {
+      font-family: var(--mono); font-size: .72rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    input[type="text"], input[type="number"] {
+      width: 100%; background: var(--panel-alt); color: #f3f4f6;
+      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
+      font-family: var(--mono); font-size: .92rem; outline: none; transition: border-color .15s;
+    }
+    input:focus { border-color: var(--red); }
+
+    /* Unit Toggle (% / $) */
+    .unit-toggle {
+      display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 7px; padding: 2px; gap: 2px;
+    }
+    .unit-btn {
+      font-family: var(--mono); font-size: .72rem; font-weight: 700;
+      color: var(--muted); background: transparent; border: none;
+      border-radius: 5px; padding: 3px 9px; cursor: pointer; transition: .15s;
+    }
+    .unit-btn:hover { color: var(--text); }
+    .unit-btn.active { background: var(--red); color: #fff; }
+
+    /* Tip Presets */
+    .presets {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    }
+    .preset-btn {
+      font-family: var(--mono); font-size: .88rem; font-weight: 600;
+      color: var(--text); background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: 9px;
+      padding: 9px 0; cursor: pointer; transition: .15s;
+    }
+    .preset-btn:hover { border-color: var(--red); }
+    .preset-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* Stepper */
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .step-btn {
+      width: 44px; height: 44px; border-radius: 9px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      color: var(--text); font-family: var(--mono); font-size: 1.2rem;
+      cursor: pointer; transition: .15s; flex: 0 0 auto;
+    }
+    .step-btn:hover { border-color: var(--red); color: #fff; }
+    .stepper input { text-align: center; }
+
+    /* Results */
+    .results { display: flex; flex-direction: column; gap: 11px; }
+    .result-row {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 13px 16px; background: var(--panel-alt);
+      border: 1px solid var(--border); border-radius: 11px;
+    }
+    .result-row.highlight {
+      border-color: var(--red); background: rgba(185, 28, 28, 0.14);
+    }
+    .r-label {
+      font-family: var(--mono); font-size: .76rem; color: var(--muted);
+      text-transform: uppercase; letter-spacing: .05em;
+    }
+    .r-value {
+      font-family: var(--mono); font-size: 1.45rem; font-weight: 700;
+      color: #fff; font-variant-numeric: tabular-nums;
+    }
+    .result-row.highlight .r-value { font-size: 1.85rem; }
+
+    /* Itemized Rows */
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .rows { display: flex; flex-direction: column; gap: 10px; }
+    .person-card {
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .person-head {
+      display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center;
+    }
+    .person-total-badge {
+      font-family: var(--mono); font-size: .92rem; font-weight: 700; color: #fff;
+      background: rgba(185, 28, 28, 0.2); border: 1px solid rgba(185, 28, 28, 0.5);
+      border-radius: 8px; padding: 7px 11px; white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .item-row {
+      display: grid; grid-template-columns: 1.5fr 0.85fr auto; gap: 8px; align-items: center;
+    }
+    .icon-btn {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      border-radius: 8px; width: 34px; height: 36px; cursor: pointer;
+      font-family: var(--mono); font-size: .95rem; transition: .15s;
+    }
+    .icon-btn:hover { color: #fff; border-color: var(--red); }
+
+    .add-btn {
+      align-self: flex-start; font-family: var(--mono); font-size: .78rem; font-weight: 600;
+      color: var(--text); background: var(--panel-alt); border: 1px dashed var(--border);
+      border-radius: 8px; padding: 7px 12px; cursor: pointer; transition: border-color .15s;
+    }
+    .add-btn:hover { border-color: var(--red); }
+    .add-item-btn {
+      align-self: flex-start; font-family: var(--mono); font-size: .74rem; color: var(--muted);
+      background: transparent; border: 1px dashed var(--border);
+      border-radius: 7px; padding: 5px 10px; cursor: pointer; transition: .15s;
+    }
+    .add-item-btn:hover { color: #fff; border-color: var(--red); }
+
+    /* Summary Cards */
+    .summary-list { display: flex; flex-direction: column; gap: 8px; }
+    .summary-person {
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 10px; padding: 11px 13px;
+    }
+    .sp-top {
+      display: flex; justify-content: space-between; align-items: baseline;
+      font-weight: 600; font-size: .95rem;
+    }
+    .sp-total { font-family: var(--mono); color: #fff; font-weight: 700; }
+    .sp-meta {
+      font-family: var(--mono); font-size: .73rem; color: var(--muted); margin-top: 4px;
+    }
+    .sp-items {
+      font-family: var(--mono); font-size: .73rem; color: #d1d5db; margin-top: 4px;
+    }
+
+    @media (max-width: 820px) {
+      .split-grid, .itemized-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <a class="home-link" href="/">&larr; thssysnet.pw</a>
+      <h1>Thssysnet Tip Calculator</h1>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btn-copy-summary">Copy Breakdown</button>
+      <button class="btn" id="btn-clear">Clear</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <div class="mode-bar">
+      <div class="tabs">
+        <button class="tab active" id="tab-even">Even Split</button>
+        <button class="tab" id="tab-itemized">By Person &amp; Items</button>
+      </div>
+    </div>
+
+    <!-- Even Split -->
+    <div class="split-grid" id="panel-even">
+      <section class="card">
+        <div class="field">
+          <label for="bill">Bill Subtotal ($)</label>
+          <input type="number" id="bill" min="0" step="0.01" placeholder="0.00">
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label for="even-tax">Tax</label>
+            <div class="unit-toggle" id="even-tax-toggle">
+              <button type="button" class="unit-btn active" data-unit="pct">%</button>
+              <button type="button" class="unit-btn" data-unit="usd">$</button>
+            </div>
+          </div>
+          <input type="number" id="even-tax" min="0" step="0.01" placeholder="0">
+        </div>
+
+        <div class="field">
+          <div class="label-row">
+            <label>Tip</label>
+            <div class="unit-toggle" id="even-tip-toggle">
+              <button type="button" class="unit-btn active" data-unit="pct">%</button>
+              <button type="button" class="unit-btn" data-unit="usd">$</button>
+            </div>
+          </div>
+          <div class="presets" id="even-presets">
+            <button type="button" class="preset-btn" data-tip="15">15%</button>
+            <button type="button" class="preset-btn active" data-tip="18">18%</button>
+            <button type="button" class="preset-btn" data-tip="20">20%</button>
+            <button type="button" class="preset-btn" data-tip="25">25%</button>
+          </div>
+          <input type="number" id="custom-tip" min="0" step="0.01" placeholder="Custom %">
+        </div>
+
+        <div class="field">
+          <label for="people">Split Between (People)</label>
+          <div class="stepper">
+            <button type="button" class="step-btn" id="btn-minus">&minus;</button>
+            <input type="number" id="people" min="1" step="1" value="1">
+            <button type="button" class="step-btn" id="btn-plus">+</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card results">
+        <div class="result-row highlight">
+          <span class="r-label">Per Person</span>
+          <span class="r-value" id="res-person">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">Tip Per Person</span>
+          <span class="r-value" id="res-tip-person">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">Total Tax</span>
+          <span class="r-value" id="res-tax-total">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">Total Tip</span>
+          <span class="r-value" id="res-tip-total">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">Total Bill</span>
+          <span class="r-value" id="res-total">$0.00</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Itemized Split -->
+    <div class="itemized-grid hidden" id="panel-itemized">
+      <section class="card">
+        <div class="section-label">People &amp; Orders</div>
+        <div class="rows" id="people-rows"></div>
+        <button type="button" class="add-btn" id="btn-add-person">+ Add Person</button>
+
+        <div class="section-label">Tax &amp; Tip</div>
+        <div class="row-2">
+          <div class="field">
+            <div class="label-row">
+              <label for="item-tax">Tax</label>
+              <div class="unit-toggle" id="item-tax-toggle">
+                <button type="button" class="unit-btn active" data-unit="pct">%</button>
+                <button type="button" class="unit-btn" data-unit="usd">$</button>
+              </div>
+            </div>
+            <input type="number" id="item-tax" min="0" step="0.01" value="0">
+          </div>
+          <div class="field">
+            <div class="label-row">
+              <label for="item-tip-custom">Tip</label>
+              <div class="unit-toggle" id="item-tip-toggle">
+                <button type="button" class="unit-btn active" data-unit="pct">%</button>
+                <button type="button" class="unit-btn" data-unit="usd">$</button>
+              </div>
+            </div>
+            <input type="number" id="item-tip-custom" min="0" step="0.01" placeholder="18">
+          </div>
+        </div>
+        <div class="presets" id="item-presets">
+          <button type="button" class="preset-btn" data-tip="15">15%</button>
+          <button type="button" class="preset-btn active" data-tip="18">18%</button>
+          <button type="button" class="preset-btn" data-tip="20">20%</button>
+          <button type="button" class="preset-btn" data-tip="25">25%</button>
+        </div>
+      </section>
+
+      <section class="card results">
+        <div class="section-label">Breakdown</div>
+        <div class="summary-list" id="summary-list"></div>
+        <div class="result-row">
+          <span class="r-label">Subtotal</span>
+          <span class="r-value" id="it-subtotal">$0.00</span>
+        </div>
+        <div class="result-row">
+          <span class="r-label">Tax + Tip</span>
+          <span class="r-value" id="it-extras">$0.00</span>
+        </div>
+        <div class="result-row highlight">
+          <span class="r-label">Grand Total</span>
+          <span class="r-value" id="it-total">$0.00</span>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<script>
+  const fmt = (n) => `$${n.toFixed(2)}`;
+
+  // Mode toggle
+  const tabEven = document.getElementById("tab-even");
+  const tabItemized = document.getElementById("tab-itemized");
+  const panelEven = document.getElementById("panel-even");
+  const panelItemized = document.getElementById("panel-itemized");
+  let activeMode = "even";
+
+  tabEven.addEventListener("click", () => {
+    activeMode = "even";
+    tabEven.classList.add("active");
+    tabItemized.classList.remove("active");
+    panelEven.classList.remove("hidden");
+    panelItemized.classList.add("hidden");
+  });
+
+  tabItemized.addEventListener("click", () => {
+    activeMode = "itemized";
+    tabItemized.classList.add("active");
+    tabEven.classList.remove("active");
+    panelItemized.classList.remove("hidden");
+    panelEven.classList.add("hidden");
+  });
+
+  function wireToggle(containerId, onChange) {
+    const container = document.getElementById(containerId);
+    const btns = container.querySelectorAll(".unit-btn");
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        btns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        onChange(btn.dataset.unit);
+      });
+    });
+  }
+
+  function setToggle(containerId, unit) {
+    document.querySelectorAll(`#${containerId} .unit-btn`).forEach((b) => {
+      b.classList.toggle("active", b.dataset.unit === unit);
+    });
+  }
+
+  // ---- EVEN SPLIT ----
+  const billEl = document.getElementById("bill");
+  const evenTaxEl = document.getElementById("even-tax");
+  const customTipEl = document.getElementById("custom-tip");
+  const peopleEl = document.getElementById("people");
+  const evenPresetsWrap = document.getElementById("even-presets");
+  const evenPresets = document.querySelectorAll("#even-presets .preset-btn");
+
+  let evenTaxUnit = "pct";
+  let evenTipUnit = "pct";
+  let evenTipVal = 18;
+
+  function calcEven() {
+    const bill = Math.max(0, parseFloat(billEl.value) || 0);
+    const people = Math.max(1, parseInt(peopleEl.value, 10) || 1);
+    const taxInput = Math.max(0, parseFloat(evenTaxEl.value) || 0);
+
+    const taxTotal = evenTaxUnit === "pct" ? bill * (taxInput / 100) : taxInput;
+    const tipTotal = evenTipUnit === "pct" ? bill * (evenTipVal / 100) : evenTipVal;
+    const total = bill + taxTotal + tipTotal;
+
+    document.getElementById("res-tax-total").textContent = fmt(taxTotal);
+    document.getElementById("res-tip-total").textContent = fmt(tipTotal);
+    document.getElementById("res-total").textContent = fmt(total);
+    document.getElementById("res-tip-person").textContent = fmt(tipTotal / people);
+    document.getElementById("res-person").textContent = fmt(total / people);
+  }
+
+  wireToggle("even-tax-toggle", (unit) => {
+    evenTaxUnit = unit;
+    evenTaxEl.placeholder = unit === "pct" ? "0" : "0.00";
+    calcEven();
+  });
+
+  wireToggle("even-tip-toggle", (unit) => {
+    evenTipUnit = unit;
+    if (unit === "usd") {
+      evenPresetsWrap.classList.add("hidden");
+      customTipEl.placeholder = "Flat tip ($)";
+      evenTipVal = Math.max(0, parseFloat(customTipEl.value) || 0);
+    } else {
+      evenPresetsWrap.classList.remove("hidden");
+      customTipEl.placeholder = "Custom %";
+      const activePreset = document.querySelector("#even-presets .preset-btn.active");
+      evenTipVal = customTipEl.value ? Math.max(0, parseFloat(customTipEl.value) || 0) : (activePreset ? parseFloat(activePreset.dataset.tip) : 18);
+    }
+    calcEven();
+  });
+
+  evenPresets.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      evenPresets.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      evenTipVal = parseFloat(btn.dataset.tip);
+      customTipEl.value = "";
+      calcEven();
+    });
+  });
+
+  customTipEl.addEventListener("input", () => {
+    if (evenTipUnit === "pct") evenPresets.forEach((b) => b.classList.remove("active"));
+    evenTipVal = Math.max(0, parseFloat(customTipEl.value) || 0);
+    calcEven();
+  });
+
+  document.getElementById("btn-minus").addEventListener("click", () => {
+    peopleEl.value = Math.max(1, (parseInt(peopleEl.value, 10) || 1) - 1);
+    calcEven();
+  });
+  document.getElementById("btn-plus").addEventListener("click", () => {
+    peopleEl.value = (parseInt(peopleEl.value, 10) || 1) + 1;
+    calcEven();
+  });
+  billEl.addEventListener("input", calcEven);
+  evenTaxEl.addEventListener("input", calcEven);
+  peopleEl.addEventListener("input", calcEven);
+
+  // ---- ITEMIZED SPLIT ----
+  const peopleRowsEl = document.getElementById("people-rows");
+  const summaryListEl = document.getElementById("summary-list");
+  const itemTaxEl = document.getElementById("item-tax");
+  const itemTipCustomEl = document.getElementById("item-tip-custom");
+  const itemPresetsWrap = document.getElementById("item-presets");
+  const itemPresets = document.querySelectorAll("#item-presets .preset-btn");
+
+  let itemTaxUnit = "pct";
+  let itemTipUnit = "pct";
+  let itemTipVal = 18;
+  let lastSummaryText = "";
+
+  function addItemRow(itemsWrap, itemName = "", itemPrice = "") {
+    const row = document.createElement("div");
+    row.className = "item-row";
+    row.innerHTML = `
+      <input type="text" class="i-name" placeholder="Item (e.g. Burger)" value="${itemName}">
+      <input type="number" class="i-price" min="0" step="0.01" placeholder="0.00" value="${itemPrice}">
+      <button type="button" class="icon-btn" title="Remove item">&times;</button>
+    `;
+    row.querySelector(".icon-btn").addEventListener("click", () => {
+      if (itemsWrap.children.length > 1) {
+        row.remove();
+      } else {
+        row.querySelector(".i-name").value = "";
+        row.querySelector(".i-price").value = "";
+      }
+      calcItemized();
+    });
+    row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", calcItemized));
+    itemsWrap.appendChild(row);
+  }
+
+  function addPersonCard(name = "", initialItems = [["", ""]]) {
+    const card = document.createElement("div");
+    card.className = "person-card";
+    card.innerHTML = `
+      <div class="person-head">
+        <input type="text" class="p-name" placeholder="Person name" value="${name}">
+        <span class="person-total-badge">$0.00</span>
+        <button type="button" class="icon-btn remove-person" title="Remove person">&times;</button>
+      </div>
+      <div class="items-wrap" style="display:flex; flex-direction:column; gap:6px;"></div>
+      <button type="button" class="add-item-btn">+ Add Item</button>
+    `;
+    const itemsWrap = card.querySelector(".items-wrap");
+    initialItems.forEach(([n, p]) => addItemRow(itemsWrap, n, p));
+
+    card.querySelector(".add-item-btn").addEventListener("click", () => {
+      addItemRow(itemsWrap);
+      calcItemized();
+    });
+    card.querySelector(".p-name").addEventListener("input", calcItemized);
+    card.querySelector(".remove-person").addEventListener("click", () => {
+      card.remove();
+      calcItemized();
+    });
+
+    peopleRowsEl.appendChild(card);
+    calcItemized();
+  }
+
+  function calcItemized() {
+    const taxInput = Math.max(0, parseFloat(itemTaxEl.value) || 0);
+    const cards = peopleRowsEl.querySelectorAll(".person-card");
+
+    const peopleData = [];
+    let grandSub = 0;
+
+    cards.forEach((card, idx) => {
+      const name = card.querySelector(".p-name").value.trim() || `Person ${idx + 1}`;
+      let pSub = 0;
+      const itemsText = [];
+
+      card.querySelectorAll(".item-row").forEach((r) => {
+        const iName = r.querySelector(".i-name").value.trim();
+        const iPrice = Math.max(0, parseFloat(r.querySelector(".i-price").value) || 0);
+        if (iPrice > 0) {
+          pSub += iPrice;
+          itemsText.push(iName ? `${iName} (${fmt(iPrice)})` : fmt(iPrice));
+        }
+      });
+
+      grandSub += pSub;
+      peopleData.push({ card, name, pSub, itemsText });
+    });
+
+    const grandTax = itemTaxUnit === "pct" ? grandSub * (taxInput / 100) : taxInput;
+    const grandTip = itemTipUnit === "pct" ? grandSub * (itemTipVal / 100) : itemTipVal;
+
+    summaryListEl.innerHTML = "";
+    const lines = [];
+
+    peopleData.forEach(({ card, name, pSub, itemsText }) => {
+      const share = grandSub > 0 ? pSub / grandSub : 0;
+      const pTax = grandTax * share;
+      const pTip = grandTip * share;
+      const pTotal = pSub + pTax + pTip;
+
+      card.querySelector(".person-total-badge").textContent = fmt(pTotal);
+
+      const div = document.createElement("div");
+      div.className = "summary-person";
+      div.innerHTML = `
+        <div class="sp-top">
+          <span>${name}</span>
+          <span class="sp-total">${fmt(pTotal)}</span>
+        </div>
+        <div class="sp-meta">Sub ${fmt(pSub)} &middot; Tax ${fmt(pTax)} &middot; Tip ${fmt(pTip)}</div>
+        ${itemsText.length ? `<div class="sp-items">${itemsText.join(", ")}</div>` : ""}
+      `;
+      summaryListEl.appendChild(div);
+
+      lines.push(`${name}: ${fmt(pTotal)} (sub ${fmt(pSub)}, tax ${fmt(pTax)}, tip ${fmt(pTip)})`);
+    });
+
+    const grandTotal = grandSub + grandTax + grandTip;
+    document.getElementById("it-subtotal").textContent = fmt(grandSub);
+    document.getElementById("it-extras").textContent = fmt(grandTax + grandTip);
+    document.getElementById("it-total").textContent = fmt(grandTotal);
+
+    const taxLabel = itemTaxUnit === "pct" ? `${taxInput}%` : fmt(taxInput);
+    const tipLabel = itemTipUnit === "pct" ? `${itemTipVal}%` : fmt(itemTipVal);
+    lines.push(`---`);
+    lines.push(`Subtotal: ${fmt(grandSub)} | Tax (${taxLabel}): ${fmt(grandTax)} | Tip (${tipLabel}): ${fmt(grandTip)}`);
+    lines.push(`Grand Total: ${fmt(grandTotal)}`);
+    lastSummaryText = lines.join("\n");
+  }
+
+  wireToggle("item-tax-toggle", (unit) => {
+    itemTaxUnit = unit;
+    itemTaxEl.placeholder = unit === "pct" ? "0" : "0.00";
+    calcItemized();
+  });
+
+  wireToggle("item-tip-toggle", (unit) => {
+    itemTipUnit = unit;
+    if (unit === "usd") {
+      itemPresetsWrap.classList.add("hidden");
+      itemTipCustomEl.placeholder = "Flat tip ($)";
+      itemTipVal = Math.max(0, parseFloat(itemTipCustomEl.value) || 0);
+    } else {
+      itemPresetsWrap.classList.remove("hidden");
+      itemTipCustomEl.placeholder = "18";
+      const activePreset = document.querySelector("#item-presets .preset-btn.active");
+      itemTipVal = itemTipCustomEl.value ? Math.max(0, parseFloat(itemTipCustomEl.value) || 0) : (activePreset ? parseFloat(activePreset.dataset.tip) : 18);
+    }
+    calcItemized();
+  });
+
+  itemPresets.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      itemPresets.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      itemTipVal = parseFloat(btn.dataset.tip);
+      itemTipCustomEl.value = "";
+      calcItemized();
+    });
+  });
+
+  itemTipCustomEl.addEventListener("input", () => {
+    if (itemTipUnit === "pct") itemPresets.forEach((b) => b.classList.remove("active"));
+    itemTipVal = Math.max(0, parseFloat(itemTipCustomEl.value) || 0);
+    calcItemized();
+  });
+
+  itemTaxEl.addEventListener("input", calcItemized);
+  document.getElementById("btn-add-person").addEventListener("click", () => addPersonCard());
+
+  // ---- Copy & Clear ----
+  const copyBtn = document.getElementById("btn-copy-summary");
+  copyBtn.addEventListener("click", async () => {
+    let text = "";
+    if (activeMode === "even") {
+      const bill = Math.max(0, parseFloat(billEl.value) || 0);
+      const people = Math.max(1, parseInt(peopleEl.value, 10) || 1);
+      const taxInput = Math.max(0, parseFloat(evenTaxEl.value) || 0);
+      const tax = evenTaxUnit === "pct" ? bill * (taxInput / 100) : taxInput;
+      const tip = evenTipUnit === "pct" ? bill * (evenTipVal / 100) : evenTipVal;
+      const total = bill + tax + tip;
+      const taxLabel = evenTaxUnit === "pct" ? `${taxInput}%` : fmt(taxInput);
+      const tipLabel = evenTipUnit === "pct" ? `${evenTipVal}%` : fmt(evenTipVal);
+      text = `Bill: ${fmt(bill)} | Tax (${taxLabel}): ${fmt(tax)} | Tip (${tipLabel}): ${fmt(tip)} | Total: ${fmt(total)}\nSplit (${people}): ${fmt(total / people)} each`;
+    } else {
+      text = lastSummaryText;
+    }
+    await navigator.clipboard.writeText(text);
+    copyBtn.textContent = "Copied!";
+    setTimeout(() => copyBtn.textContent = "Copy Breakdown", 1200);
+  });
+
+  document.getElementById("btn-clear").addEventListener("click", () => {
+    if (activeMode === "even") {
+      billEl.value = "";
+      evenTaxEl.value = "";
+      customTipEl.value = "";
+      peopleEl.value = 1;
+      evenTaxUnit = "pct";
+      evenTipUnit = "pct";
+      evenTipVal = 18;
+      setToggle("even-tax-toggle", "pct");
+      setToggle("even-tip-toggle", "pct");
+      evenPresetsWrap.classList.remove("hidden");
+      evenPresets.forEach((b) => b.classList.toggle("active", b.dataset.tip === "18"));
+      calcEven();
+    } else {
+      peopleRowsEl.innerHTML = "";
+      itemTaxEl.value = "0";
+      itemTipCustomEl.value = "";
+      itemTaxUnit = "pct";
+      itemTipUnit = "pct";
+      itemTipVal = 18;
+      setToggle("item-tax-toggle", "pct");
+      setToggle("item-tip-toggle", "pct");
+      itemPresetsWrap.classList.remove("hidden");
+      itemPresets.forEach((b) => b.classList.toggle("active", b.dataset.tip === "18"));
+      addPersonCard("Person 1");
+      addPersonCard("Person 2");
+    }
+  });
+
+  // Init
+  calcEven();
+  addPersonCard("Person 1");
+  addPersonCard("Person 2");
+</script>
+</body>
+</html>
