@@ -4,51 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thssysnet HTML Viewer</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#b91c1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
   <style>
-    :root {
-      --red: #b91c1c;
-      --red-dark: #7f1d1d;
-      --bg: #0c0d10;
-      --panel: #13151a;
-      --panel-alt: #1a1d24;
-      --border: #272b36;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #ef4444;
-      --sans: 'Space Grotesk', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); overflow: hidden; }
-    .shell { display: flex; flex-direction: column; height: 100vh; }
-
-    /* Top Bar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 18px; background: var(--red); color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .home-link {
-      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
-      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
-      padding: 4px 10px; border-radius: 8px; transition: background .15s;
-    }
-    .home-link:hover { background: rgba(255,255,255,.26); }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
-
-    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .btn {
-      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
-      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
-      border-radius: 8px; padding: 6px 11px; cursor: pointer;
-      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
-    }
-    .btn:hover { background: rgba(255,255,255,.25); }
-    .btn:active { transform: translateY(1px); }
+    html, body { overflow: hidden; }
+    .shell { height: 100vh; min-height: 0; }
     .btn.active { background: #fff; color: var(--red-dark); border-color: #fff; }
 
     /* Workspace */
@@ -66,7 +32,7 @@
       border-right: 1px solid var(--border); white-space: pre;
     }
     textarea#code {
-      flex: 1 1 auto; resize: none; border: none; outline: none;
+      flex: 1 1 auto; resize: none; border: none; border-radius: 0; outline: none;
       background: var(--panel); color: #e5e7eb; font-family: var(--mono);
       font-size: .84rem; line-height: 1.6; padding: 14px 16px;
       white-space: pre; overflow: auto; tab-size: 2;
