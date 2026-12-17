@@ -4,195 +4,30 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thssysnet Tip Calculator</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#b91c1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
   <style>
-    :root {
-      --red: #b91c1c;
-      --red-dark: #7f1d1d;
-      --bg: #0c0d10;
-      --panel: #13151a;
-      --panel-alt: #1a1d24;
-      --border: #272b36;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --sans: 'Space Grotesk', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
-    .shell { display: flex; flex-direction: column; min-height: 100vh; }
+    .split-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; align-items: start; }
+    .itemized-grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: start; }
 
-    /* Top Bar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 18px; background: var(--red); color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .home-link {
-      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
-      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
-      padding: 4px 10px; border-radius: 8px; transition: background .15s;
-    }
-    .home-link:hover { background: rgba(255,255,255,.26); }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
-
-    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .btn {
-      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
-      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
-      border-radius: 8px; padding: 6px 11px; cursor: pointer;
-      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
-    }
-    .btn:hover { background: rgba(255,255,255,.25); }
-    .btn:active { transform: translateY(1px); }
-
-    /* Main Workspace */
-    .main {
-      flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px;
-      width: 100%; max-width: 1020px; margin: 0 auto; padding: 18px;
-    }
-
-    /* Mode Tabs */
-    .mode-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 10px; flex-wrap: wrap;
-    }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab {
-      font-family: var(--sans); font-size: .84rem; font-weight: 600;
-      color: var(--muted); background: transparent; border: 1px solid transparent;
-      border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: .15s;
-    }
-    .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
-    .tab.active { background: var(--red); color: #fff; border-color: rgba(255,255,255,.18); }
-
-    /* Grid Layouts */
-    .split-grid {
-      display: grid; grid-template-columns: 1.05fr .95fr; gap: 18px; align-items: start;
-    }
-    .itemized-grid {
-      display: grid; grid-template-columns: 1.25fr .75fr; gap: 18px; align-items: start;
-    }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
-    }
-    .hidden { display: none !important; }
-
-    .section-label {
-      font-family: var(--mono); font-size: .72rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .06em;
-      padding-bottom: 6px; border-bottom: 1px solid var(--border);
-    }
-
-    .field { display: flex; flex-direction: column; gap: 7px; }
-    .label-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    }
-    label {
-      font-family: var(--mono); font-size: .72rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .05em;
-    }
-    input[type="text"], input[type="number"] {
-      width: 100%; background: var(--panel-alt); color: #f3f4f6;
-      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
-      font-family: var(--mono); font-size: .92rem; outline: none; transition: border-color .15s;
-    }
-    input:focus { border-color: var(--red); }
-
-    /* Unit Toggle (% / $) */
-    .unit-toggle {
-      display: inline-flex; background: var(--panel-alt); border: 1px solid var(--border);
-      border-radius: 7px; padding: 2px; gap: 2px;
-    }
-    .unit-btn {
-      font-family: var(--mono); font-size: .72rem; font-weight: 700;
-      color: var(--muted); background: transparent; border: none;
-      border-radius: 5px; padding: 3px 9px; cursor: pointer; transition: .15s;
-    }
-    .unit-btn:hover { color: var(--text); }
-    .unit-btn.active { background: var(--red); color: #fff; }
-
-    /* Tip Presets */
-    .presets {
-      display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
-    }
-    .preset-btn {
-      font-family: var(--mono); font-size: .88rem; font-weight: 600;
-      color: var(--text); background: var(--panel-alt);
-      border: 1px solid var(--border); border-radius: 9px;
-      padding: 9px 0; cursor: pointer; transition: .15s;
-    }
-    .preset-btn:hover { border-color: var(--red); }
-    .preset-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
-
-    /* Stepper */
-    .stepper { display: flex; align-items: center; gap: 8px; }
-    .step-btn {
-      width: 44px; height: 44px; border-radius: 9px;
-      background: var(--panel-alt); border: 1px solid var(--border);
-      color: var(--text); font-family: var(--mono); font-size: 1.2rem;
-      cursor: pointer; transition: .15s; flex: 0 0 auto;
-    }
-    .step-btn:hover { border-color: var(--red); color: #fff; }
-    .stepper input { text-align: center; }
-
-    /* Results */
-    .results { display: flex; flex-direction: column; gap: 11px; }
-    .result-row {
-      display: flex; align-items: baseline; justify-content: space-between;
-      padding: 13px 16px; background: var(--panel-alt);
-      border: 1px solid var(--border); border-radius: 11px;
-    }
-    .result-row.highlight {
-      border-color: var(--red); background: rgba(185, 28, 28, 0.14);
-    }
-    .r-label {
-      font-family: var(--mono); font-size: .76rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .05em;
-    }
-    .r-value {
-      font-family: var(--mono); font-size: 1.45rem; font-weight: 700;
-      color: #fff; font-variant-numeric: tabular-nums;
-    }
-    .result-row.highlight .r-value { font-size: 1.85rem; }
-
-    /* Itemized Rows */
-    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .rows { display: flex; flex-direction: column; gap: 10px; }
     .person-card {
       background: var(--panel-alt); border: 1px solid var(--border);
       border-radius: 11px; padding: 12px; display: flex; flex-direction: column; gap: 8px;
     }
-    .person-head {
-      display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center;
-    }
+    .person-head { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
     .person-total-badge {
       font-family: var(--mono); font-size: .92rem; font-weight: 700; color: #fff;
       background: rgba(185, 28, 28, 0.2); border: 1px solid rgba(185, 28, 28, 0.5);
       border-radius: 8px; padding: 7px 11px; white-space: nowrap; font-variant-numeric: tabular-nums;
     }
-    .item-row {
-      display: grid; grid-template-columns: 1.5fr 0.85fr auto; gap: 8px; align-items: center;
-    }
-    .icon-btn {
-      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
-      border-radius: 8px; width: 34px; height: 36px; cursor: pointer;
-      font-family: var(--mono); font-size: .95rem; transition: .15s;
-    }
-    .icon-btn:hover { color: #fff; border-color: var(--red); }
-
-    .add-btn {
-      align-self: flex-start; font-family: var(--mono); font-size: .78rem; font-weight: 600;
-      color: var(--text); background: var(--panel-alt); border: 1px dashed var(--border);
-      border-radius: 8px; padding: 7px 12px; cursor: pointer; transition: border-color .15s;
-    }
-    .add-btn:hover { border-color: var(--red); }
+    .item-row { display: grid; grid-template-columns: 1.5fr 0.85fr auto; gap: 8px; align-items: center; }
+    .person-card .icon-btn { background: var(--panel); width: 34px; height: 36px; }
     .add-item-btn {
       align-self: flex-start; font-family: var(--mono); font-size: .74rem; color: var(--muted);
       background: transparent; border: 1px dashed var(--border);
@@ -200,23 +35,15 @@
     }
     .add-item-btn:hover { color: #fff; border-color: var(--red); }
 
-    /* Summary Cards */
     .summary-list { display: flex; flex-direction: column; gap: 8px; }
     .summary-person {
       background: var(--panel-alt); border: 1px solid var(--border);
       border-radius: 10px; padding: 11px 13px;
     }
-    .sp-top {
-      display: flex; justify-content: space-between; align-items: baseline;
-      font-weight: 600; font-size: .95rem;
-    }
+    .sp-top { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: .95rem; }
     .sp-total { font-family: var(--mono); color: #fff; font-weight: 700; }
-    .sp-meta {
-      font-family: var(--mono); font-size: .73rem; color: var(--muted); margin-top: 4px;
-    }
-    .sp-items {
-      font-family: var(--mono); font-size: .73rem; color: #d1d5db; margin-top: 4px;
-    }
+    .sp-meta { font-family: var(--mono); font-size: .73rem; color: var(--muted); margin-top: 4px; }
+    .sp-items { font-family: var(--mono); font-size: .73rem; color: #d1d5db; margin-top: 4px; }
 
     @media (max-width: 820px) {
       .split-grid, .itemized-grid { grid-template-columns: 1fr; }
