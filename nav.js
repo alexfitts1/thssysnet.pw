@@ -1,6 +1,6 @@
 (function () {
-  const brand = document.querySelector(".topbar .brand");
-  if (!brand) return;
+  const toolbar = document.querySelector(".topbar .toolbar");
+  if (!toolbar) return;
 
   const wrap = document.createElement("div");
   wrap.className = "nav-wrap";
@@ -23,7 +23,7 @@
 
   wrap.appendChild(btn);
   wrap.appendChild(menu);
-  brand.insertBefore(wrap, brand.firstChild);
+  toolbar.appendChild(wrap);
 
   let loaded = false;
 
