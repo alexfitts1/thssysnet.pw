@@ -4,95 +4,33 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thssysnet QR Code Generator</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#b91c1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
   <script src="https://unpkg.com/qr-code-styling@1.6.0-rc.1/lib/qr-code-styling.js"></script>
   <style>
-    :root {
-      --red: #b91c1c;
-      --red-dark: #7f1d1d;
-      --bg: #0c0d10;
-      --panel: #13151a;
-      --panel-alt: #1a1d24;
-      --border: #272b36;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --sans: 'Space Grotesk', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
-    .shell { display: flex; flex-direction: column; min-height: 100vh; }
-
-    /* Top Bar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 18px; background: var(--red); color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .home-link {
-      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
-      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
-      padding: 4px 10px; border-radius: 8px; transition: background .15s;
-    }
-    .home-link:hover { background: rgba(255,255,255,.26); }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
-
-    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .btn {
-      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
-      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
-      border-radius: 8px; padding: 6px 11px; cursor: pointer;
-      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
-    }
-    .btn:hover { background: rgba(255,255,255,.25); }
-    .btn:active { transform: translateY(1px); }
-
-    /* Main Workspace */
     .main {
-      flex: 1 1 auto; display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px;
-      width: 100%; max-width: 1120px; margin: 0 auto; padding: 18px; align-items: start;
+      display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px;
+      max-width: 1120px; align-items: start;
     }
-
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px;
-    }
+    .card { padding: 18px; gap: 14px; }
 
     /* Mode Tabs & Basic/Advanced Switch */
     .controls-top {
       display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
     }
     .tabs {
-      display: flex; gap: 4px; background: var(--panel-alt); padding: 4px;
+      gap: 4px; background: var(--panel-alt); padding: 4px;
       border-radius: 10px; border: 1px solid var(--border);
     }
-    .tab {
-      font-family: var(--sans); font-size: .82rem; font-weight: 600;
-      color: var(--muted); background: transparent; border: none;
-      border-radius: 7px; padding: 6px 13px; cursor: pointer; transition: .15s; white-space: nowrap;
-    }
-    .tab:hover { color: var(--text); }
-    .tab.active { background: var(--red); color: #fff; }
+    .tab { border: none; border-radius: 7px; padding: 6px 13px; white-space: nowrap; }
 
-    /* Form Controls */
-    .section-label {
-      font-family: var(--mono); font-size: .7rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .08em; margin-top: 4px;
-      padding-bottom: 4px; border-bottom: 1px solid var(--border);
-    }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label { font-family: var(--mono); font-size: .72rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
-    input[type="text"], textarea, select {
-      width: 100%; background: var(--panel-alt); color: #f3f4f6;
-      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
-      font-family: var(--mono); font-size: .88rem; outline: none; transition: border-color .15s;
-    }
-    input:focus, textarea:focus, select:focus { border-color: var(--red); }
     textarea { resize: vertical; min-height: 110px; line-height: 1.5; }
-
     .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 
@@ -126,7 +64,6 @@
       font-size: .8rem; color: var(--muted); cursor: pointer; user-select: none;
     }
     .check-row input { accent-color: var(--red); width: 15px; height: 15px; }
-    .hidden { display: none !important; }
 
     /* Preview Pane */
     .preview-card {
