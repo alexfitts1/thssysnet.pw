@@ -4,139 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Thssysnet GPA Calculator</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#b91c1c">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
   <style>
-    :root {
-      --red: #b91c1c;
-      --red-dark: #7f1d1d;
-      --bg: #0c0d10;
-      --panel: #13151a;
-      --panel-alt: #1a1d24;
-      --border: #272b36;
-      --text: #f3f4f6;
-      --muted: #9ca3af;
-      --accent: #ef4444;
-      --sans: 'Space Grotesk', system-ui, sans-serif;
-      --mono: 'JetBrains Mono', monospace;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--sans); }
-    .shell { display: flex; flex-direction: column; min-height: 100vh; }
-
-    /* Top Bar */
-    .topbar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 18px; background: var(--red); color: #fff;
-      border-bottom: 1px solid rgba(255,255,255,.18); flex-wrap: wrap;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .home-link {
-      color: #fff; text-decoration: none; font-size: .82rem; font-family: var(--mono);
-      background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
-      padding: 4px 10px; border-radius: 8px; transition: background .15s;
-    }
-    .home-link:hover { background: rgba(255,255,255,.26); }
-    .brand h1 { font-size: 1.15rem; font-weight: 700; letter-spacing: -.02em; }
-
-    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    .btn {
-      font-family: var(--sans); font-size: .8rem; font-weight: 600; color: #fff;
-      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28);
-      border-radius: 8px; padding: 6px 11px; cursor: pointer;
-      backdrop-filter: blur(8px); transition: background .15s, transform .12s; white-space: nowrap;
-    }
-    .btn:hover { background: rgba(255,255,255,.25); }
-    .btn:active { transform: translateY(1px); }
-
-    /* Main Workspace */
-    .main {
-      flex: 1 1 auto; display: flex; flex-direction: column; gap: 16px;
-      width: 100%; max-width: 960px; margin: 0 auto; padding: 18px;
-    }
-
-    /* Mode Tabs */
-    .mode-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      background: var(--panel-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 8px 10px; flex-wrap: wrap;
-    }
-    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-    .tab {
-      font-family: var(--sans); font-size: .84rem; font-weight: 600;
-      color: var(--muted); background: transparent; border: 1px solid transparent;
-      border-radius: 8px; padding: 7px 14px; cursor: pointer; transition: .15s;
-    }
-    .tab:hover { color: var(--text); background: rgba(255,255,255,.04); }
-    .tab.active { background: var(--red); color: #fff; border-color: rgba(255,255,255,.18); }
-
-    /* Cards */
-    .card {
-      background: var(--panel); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 16px;
-    }
-    .hidden { display: none !important; }
-
-    /* Result Banner */
-    .result-box {
-      background: var(--panel-alt); border: 1px solid var(--border);
-      border-radius: 12px; padding: 18px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .result-label {
-      font-family: var(--mono); font-size: .74rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .06em;
-    }
-    .result-value {
-      font-family: var(--mono); font-size: 2.1rem; font-weight: 700;
-      color: #fff; font-variant-numeric: tabular-nums; line-height: 1.1; margin-top: 4px;
-    }
-    .result-sub {
-      font-family: var(--mono); font-size: .82rem; color: var(--muted); margin-top: 4px;
-    }
-
-    /* Form Controls */
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 6px; }
-    label {
-      font-family: var(--mono); font-size: .72rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .05em;
-    }
-    input[type="text"], input[type="number"], select {
-      width: 100%; background: var(--panel-alt); color: #f3f4f6;
-      border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px;
-      font-family: var(--mono); font-size: .9rem; outline: none; transition: border-color .15s;
-    }
-    input:focus, select:focus { border-color: var(--red); }
-
-    /* Dynamic Rows */
-    .rows { display: flex; flex-direction: column; gap: 8px; }
-    .row-item {
-      display: grid; gap: 8px; align-items: center;
-    }
+    .main { max-width: 960px; }
+    .row-item { display: grid; gap: 8px; align-items: center; }
     .row-item.gpa-row { grid-template-columns: 1.6fr 1fr 0.8fr auto; }
     .row-item.weight-row { grid-template-columns: 1.6fr 0.9fr 0.9fr auto; }
-    .row-head {
-      font-family: var(--mono); font-size: .7rem; color: var(--muted);
-      text-transform: uppercase; letter-spacing: .05em; padding: 0 2px;
-    }
-    .icon-btn {
-      background: var(--panel-alt); border: 1px solid var(--border); color: var(--muted);
-      border-radius: 8px; width: 36px; height: 38px; cursor: pointer;
-      font-family: var(--mono); font-size: .95rem; transition: .15s;
-    }
-    .icon-btn:hover { color: #fff; border-color: var(--red); }
-
-    .add-btn {
-      align-self: flex-start; font-family: var(--mono); font-size: .8rem; font-weight: 600;
-      color: var(--text); background: var(--panel-alt); border: 1px dashed var(--border);
-      border-radius: 8px; padding: 8px 14px; cursor: pointer; transition: border-color .15s;
-    }
-    .add-btn:hover { border-color: var(--red); }
-
     @media (max-width: 680px) {
-      .grid-3 { grid-template-columns: 1fr; }
       .row-item.gpa-row, .row-item.weight-row { grid-template-columns: 1fr 0.8fr 0.7fr auto; }
     }
   </style>
