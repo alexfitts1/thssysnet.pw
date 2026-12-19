@@ -1,6 +1,7 @@
 name: Update sitemap.xml
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -16,14 +17,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Generate sitemap.xml
         run: python3 .github/scripts/generate-sitemap.py
 
       - name: Commit updated sitemap
         run: |
-          if git diff --quiet sitemap.xml; then
+          if [ -z "$(git status --porcelain sitemap.xml)" ]; then
             echo "No sitemap changes."
           else
             git config user.name "github-actions[bot]"
