@@ -1,2 +1,104 @@
-🔍🔍🔍
-Can't find what you're looking for
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thssysnet 404</title>
+  <link rel="icon" type="image/png" href="/logo.png">
+  <link rel="apple-touch-icon" href="/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+    .error-main {
+      justify-content: center;
+      align-items: center;
+    }
+
+    .error-card {
+      width: 100%;
+      max-width: 560px;
+      text-align: center;
+      align-items: center;
+      padding: 40px 28px;
+      gap: 20px;
+    }
+
+    .error-card .section-label {
+      width: 100%;
+      text-align: center;
+    }
+
+    .error-code {
+      font-family: var(--mono);
+      font-size: clamp(5.5rem, 22vw, 9.5rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.05em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 0 36px rgba(185, 28, 28, 0.35);
+      margin: 4px 0;
+    }
+
+    .error-title {
+      font-family: var(--sans);
+      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .error-desc {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 400px;
+    }
+
+    .error-btn {
+      display: inline-block;
+      background: var(--red);
+      border-color: rgba(255, 255, 255, 0.22);
+      padding: 10px 22px;
+      font-size: 0.9rem;
+      text-decoration: none;
+    }
+
+    .error-btn:hover {
+      background: var(--red-dark);
+    }
+  </style>
+  <script>
+    if (window.location.pathname !== '/404' && window.location.pathname !== '/404.html') {
+      window.location.replace('/404');
+    }
+  </script>
+  <script src="/nav.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <a class="home-link" href="/">← Home</a>
+        <h1>Thssysnet 404</h1>
+      </div>
+      <div class="toolbar"></div>
+    </header>
+
+    <main class="main error-main">
+      <section class="card error-card">
+        <div class="section-label">Error // Not Found</div>
+        <div class="error-code">404</div>
+        <h2 class="error-title">Page Not Found</h2>
+        <p class="error-desc">
+          The requested path does not exist on thssysnet.pw or may have been moved.
+        </p>
+        <a class="btn error-btn" href="/">Back to Home</a>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
