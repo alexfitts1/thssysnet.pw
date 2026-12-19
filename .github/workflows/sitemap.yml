@@ -1,0 +1,34 @@
+name: Update sitemap.xml
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "**/*.html"
+      - "!.github/**"
+
+permissions:
+  contents: write
+
+jobs:
+  build-sitemap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Generate sitemap.xml
+        run: python3 .github/scripts/generate-sitemap.py
+
+      - name: Commit updated sitemap
+        run: |
+          if git diff --quiet sitemap.xml; then
+            echo "No sitemap changes."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add sitemap.xml
+            git commit -m "chore: auto-update sitemap.xml"
+            git push
+          fi
