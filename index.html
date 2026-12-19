@@ -22,7 +22,9 @@
     a.card:active { transform: translateY(0); }
     a.card i { font-style: normal; opacity: .85; transition: transform .18s ease; }
     a.card:hover i { transform: translateX(4px); opacity: 1; }
-    footer { display: flex; justify-content: flex-end; font: 400 .9rem 'JetBrains Mono', monospace; color: rgba(255,255,255,.82); }
+    footer { display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; text-align: center; font: 400 .9rem 'JetBrains Mono', monospace; color: rgba(255,255,255,.82); }
+    footer > :first-child { text-align: left; }
+    footer > :last-child { text-align: right; }
     footer a { color: inherit; }
     footer a:hover { color: #fff; }
   </style>
