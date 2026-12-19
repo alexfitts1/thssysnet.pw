@@ -2,7 +2,7 @@ import os
 from datetime import datetime, timezone
 
 BASE_URL = "https://thssysnet.pw"
-EXCLUDE_DIRS = {".git", ".github", "studyguides"}
+EXCLUDE_DIRS = {".git", ".github"}
 EXCLUDE_FILES = {"404.html"}
 
 urls = []
