@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
 Disallow: /studyguides/
+
+Sitemap: https://thssysnet.pw/sitemap.xml
