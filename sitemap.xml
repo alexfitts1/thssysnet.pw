@@ -1,56 +1,208 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?xml-stylesheet type="text/xsl" href="/sitemap.xsl"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://thssysnet.pw/about</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/clock</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/dvorak</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/fv</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/gpa</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/html-viewer</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/qr</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/tipcalculator</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/wordcounter</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/studyguides/</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/studyguides/po101finalquiz</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-  <url>
-    <loc>https://thssysnet.pw/studyguides/po101midtermquiz</loc>
-    <lastmod>2026-12-19</lastmod>
-  </url>
-</urlset>
+<xsl:stylesheet version="2.0"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:sitemap="http://www.sitemaps.org/schemas/sitemap/0.9"
+  xmlns:tsn="https://thssysnet.pw/ns/sitemap">
+  <xsl:output method="html" version="1.0" encoding="UTF-8" indent="yes"/>
+
+  <xsl:template match="/">
+    <html lang="en">
+      <head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <title>Thssysnet Sitemap</title>
+        <link rel="icon" type="image/png" href="/logo.png"/>
+        <link rel="preconnect" href="https://fonts.googleapis.com"/>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&amp;family=Space+Grotesk:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+        <link rel="stylesheet" href="/styles.css"/>
+        <style>
+          .sitemap-list {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+          }
+
+          .sitemap-head,
+          .sitemap-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 110px;
+            gap: 12px;
+            align-items: center;
+            padding: 12px 10px;
+            border-bottom: 1px solid var(--border);
+          }
+
+          .sitemap-head {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--muted);
+            padding-top: 4px;
+            padding-bottom: 10px;
+          }
+
+          .sitemap-row {
+            text-decoration: none;
+            color: var(--text);
+            transition: background 0.15s;
+          }
+
+          .sitemap-row:last-child {
+            border-bottom: none;
+          }
+
+          .sitemap-row:hover {
+            background: var(--panel-alt);
+          }
+
+          .sitemap-row:hover .col-path {
+            color: var(--accent);
+          }
+
+          .col-path {
+            font-family: var(--mono);
+            font-size: 0.88rem;
+            color: var(--text);
+            min-width: 0;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+          }
+
+          .sitemap-row.depth-0 .col-path {
+            font-weight: 700;
+            color: #fff;
+          }
+
+          .sitemap-row.depth-1 .col-path {
+            padding-left: 18px;
+          }
+
+          .sitemap-row.depth-2 .col-path {
+            padding-left: 40px;
+          }
+
+          .sitemap-row.depth-3 .col-path {
+            padding-left: 62px;
+          }
+
+          .branch {
+            color: var(--muted);
+            user-select: none;
+            flex-shrink: 0;
+          }
+
+          .col-title {
+            font-family: var(--sans);
+            font-size: 0.9rem;
+            color: var(--text);
+            min-width: 0;
+            overflow-wrap: anywhere;
+          }
+
+          .col-date {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            color: var(--muted);
+            text-align: right;
+            white-space: nowrap;
+          }
+
+          @media (max-width: 680px) {
+            .sitemap-head {
+              display: none;
+            }
+
+            .sitemap-row {
+              grid-template-columns: 1fr;
+              gap: 4px;
+              padding: 12px 8px;
+            }
+
+            .sitemap-row.depth-1 .col-path {
+              padding-left: 14px;
+            }
+
+            .sitemap-row.depth-2 .col-path {
+              padding-left: 30px;
+            }
+
+            .sitemap-row.depth-3 .col-path {
+              padding-left: 46px;
+            }
+
+            .col-title {
+              font-size: 0.84rem;
+              color: var(--muted);
+              padding-left: 0;
+            }
+
+            .sitemap-row.depth-1 .col-title { padding-left: 14px; }
+            .sitemap-row.depth-2 .col-title { padding-left: 30px; }
+            .sitemap-row.depth-3 .col-title { padding-left: 46px; }
+
+            .col-date {
+              text-align: left;
+              font-size: 0.74rem;
+            }
+
+            .sitemap-row.depth-1 .col-date { padding-left: 14px; }
+            .sitemap-row.depth-2 .col-date { padding-left: 30px; }
+            .sitemap-row.depth-3 .col-date { padding-left: 46px; }
+          }
+        </style>
+      </head>
+      <body>
+        <div class="shell">
+          <header class="topbar">
+            <div class="brand">
+              <a class="home-link" href="/">← Home</a>
+              <h1>Thssysnet Sitemap</h1>
+            </div>
+          </header>
+
+          <main class="main">
+            <section class="card">
+              <div class="section-label">
+                XML Sitemap // <xsl:value-of select="count(sitemap:urlset/sitemap:url)"/> URLs
+              </div>
+              <div class="sitemap-list">
+                <div class="sitemap-head">
+                  <span>Page</span>
+                  <span>Title</span>
+                  <span style="text-align: right;">Modified</span>
+                </div>
+                <xsl:for-each select="sitemap:urlset/sitemap:url">
+                  <xsl:variable name="depth" select="tsn:depth"/>
+                  <a class="sitemap-row depth-{$depth}" href="{sitemap:loc}">
+                    <span class="col-path">
+                      <xsl:if test="$depth &gt; 0">
+                        <span class="branch">└─</span>
+                      </xsl:if>
+                      <span>
+                        <xsl:choose>
+                          <xsl:when test="$depth = 0">thssysnet.pw</xsl:when>
+                          <xsl:otherwise><xsl:value-of select="tsn:path"/></xsl:otherwise>
+                        </xsl:choose>
+                      </span>
+                    </span>
+                    <span class="col-title">
+                      <xsl:value-of select="tsn:title"/>
+                    </span>
+                    <span class="col-date">
+                      <xsl:value-of select="sitemap:lastmod"/>
+                    </span>
+                  </a>
+                </xsl:for-each>
+              </div>
+            </section>
+          </main>
+        </div>
+      </body>
+    </html>
+  </xsl:template>
+</xsl:stylesheet>
