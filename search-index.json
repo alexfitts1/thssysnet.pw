@@ -1,0 +1,106 @@
+[
+  {
+    "title": "Home",
+    "path": "/",
+    "url": "https://thssysnet.pw/",
+    "category": "Main",
+    "description": "Thssysnet personal utility hub, web tools, and study portal.",
+    "keywords": ["home", "hub", "portal", "thssysnet", "tools", "index", "main"]
+  },
+  {
+    "title": "About",
+    "path": "/about",
+    "url": "https://thssysnet.pw/about",
+    "category": "Main",
+    "description": "About Thssysnet, the site purpose, and contact details.",
+    "keywords": ["about", "info", "alex", "thssysnet", "contact", "bio"]
+  },
+  {
+    "title": "Clock",
+    "path": "/clock",
+    "url": "https://thssysnet.pw/clock",
+    "category": "Tools",
+    "description": "Live digital clock and time display tool.",
+    "keywords": ["clock", "time", "watch", "digital", "date", "seconds", "timer"]
+  },
+  {
+    "title": "Dvorak Converter",
+    "path": "/dvorak",
+    "url": "https://thssysnet.pw/dvorak",
+    "category": "Tools",
+    "description": "Bidirectional Dvorak and QWERTY keyboard layout text converter.",
+    "keywords": ["dvorak", "qwerty", "keyboard", "layout", "converter", "translate", "typing"]
+  },
+  {
+    "title": "Leaving Frost Valley Countdown",
+    "path": "/fv",
+    "url": "https://thssysnet.pw/fv",
+    "category": "Countdown",
+    "description": "Countdown timer to leaving Frost Valley.",
+    "keywords": ["frost valley", "fv", "countdown", "timer", "camp", "leaving", "days"]
+  },
+  {
+    "title": "GPA Calculator",
+    "path": "/gpa",
+    "url": "https://thssysnet.pw/gpa",
+    "category": "Tools",
+    "description": "Calculate semester and cumulative grade point average (GPA).",
+    "keywords": ["gpa", "grade", "grades", "calculator", "school", "college", "credits", "semester"]
+  },
+  {
+    "title": "HTML Viewer",
+    "path": "/html-viewer",
+    "url": "https://thssysnet.pw/html-viewer",
+    "category": "Tools",
+    "description": "Live HTML preview and code viewer in the browser.",
+    "keywords": ["html", "viewer", "preview", "code", "editor", "sandbox", "render", "web"]
+  },
+  {
+    "title": "QR Code Generator",
+    "path": "/qr",
+    "url": "https://thssysnet.pw/qr",
+    "category": "Tools",
+    "description": "Generate downloadable QR codes for links and text.",
+    "keywords": ["qr", "qr code", "generator", "barcode", "link", "url", "scan"]
+  },
+  {
+    "title": "Study Guides",
+    "path": "/studyguides",
+    "url": "https://thssysnet.pw/studyguides",
+    "category": "Study Guides",
+    "description": "Interactive study guides, review quizzes, and downloadable reference sheets.",
+    "keywords": ["study", "study guides", "guides", "quiz", "quizzes", "review", "exam", "school"]
+  },
+  {
+    "title": "PO 101 Final Exam Study Guide",
+    "path": "/studyguides/po101finalquiz",
+    "url": "https://thssysnet.pw/studyguides/po101finalquiz",
+    "category": "Study Guides",
+    "description": "Interactive PO-101 final exam study guide and practice quiz.",
+    "keywords": ["po101", "po 101", "final", "exam", "quiz", "political science", "politics", "study guide"]
+  },
+  {
+    "title": "PO101 Study Guide",
+    "path": "/studyguides/po101midtermquiz",
+    "url": "https://thssysnet.pw/studyguides/po101midtermquiz",
+    "category": "Study Guides",
+    "description": "Interactive PO-101 midterm study guide and practice quiz.",
+    "keywords": ["po101", "po 101", "midterm", "exam", "quiz", "political science", "politics", "study guide"]
+  },
+  {
+    "title": "Tip Calculator",
+    "path": "/tipcalculator",
+    "url": "https://thssysnet.pw/tipcalculator",
+    "category": "Tools",
+    "description": "Calculate restaurant tips, bill splits, and totals quickly.",
+    "keywords": ["tip", "calculator", "bill", "split", "restaurant", "percent", "gratuity", "total"]
+  },
+  {
+    "title": "Word Counter",
+    "path": "/wordcounter",
+    "url": "https://thssysnet.pw/wordcounter",
+    "category": "Tools",
+    "description": "Count words, characters, sentences, and text metrics live.",
+    "keywords": ["word", "counter", "character", "text", "length", "essay", "writing", "count"]
+  }
+]
